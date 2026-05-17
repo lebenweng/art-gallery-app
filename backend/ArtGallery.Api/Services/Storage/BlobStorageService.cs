@@ -5,19 +5,19 @@ namespace ArtGallery.Api.Services.Storage;
 
 public class BlobStorageService(IConfiguration configuration) : IBlobStorageService
 {
-    private readonly string? _connectionString = configuration["AzureBlobStorage:ConnectionString"];
-    private readonly string? _containerName = configuration["AzureBlobStorage:ContainerName"];
+    private readonly string? _connectionString = configuration["BlobStorage:ConnectionString"];
+    private readonly string? _containerName = configuration["BlobStorage:ContainerName"];
 
     public async Task<string> UploadImageAsync(IFormFile imageFile, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(_connectionString))
         {
-            throw new InvalidOperationException("Missing required configuration value: 'AzureBlobStorage:ConnectionString'.");
+            throw new InvalidOperationException("Missing required configuration value: 'BlobStorage:ConnectionString'.");
         }
 
         if (string.IsNullOrWhiteSpace(_containerName))
         {
-            throw new InvalidOperationException("Missing required configuration value: 'AzureBlobStorage:ContainerName'.");
+            throw new InvalidOperationException("Missing required configuration value: 'BlobStorage:ContainerName'.");
         }
 
         var blobServiceClient = new BlobServiceClient(_connectionString);
