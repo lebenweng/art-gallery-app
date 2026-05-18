@@ -6,6 +6,10 @@ export function Navbar() {
   const navigate = useNavigate()
   const { isAuthenticated, logout, user } = useAuth()
 
+  const handleGalleryClick = () => {
+    navigate('/', { state: { resetGalleryAt: Date.now() } })
+  }
+
   const handleLogout = () => {
     logout()
     navigate('/login', { replace: true })
@@ -30,7 +34,7 @@ export function Navbar() {
         <Box sx={{ flexGrow: 1 }} />
 
         <Stack direction="row" spacing={1}>
-          <Button color="inherit" component={RouterLink} to="/">
+          <Button color="inherit" onClick={handleGalleryClick}>
             Gallery
           </Button>
 

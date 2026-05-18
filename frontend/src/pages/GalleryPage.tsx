@@ -1,3 +1,4 @@
+import Clear from '@mui/icons-material/Clear'
 import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
 import Search from '@mui/icons-material/Search'
 import {
@@ -9,6 +10,7 @@ import {
   CardMedia,
   Chip,
   CircularProgress,
+  IconButton,
   InputAdornment,
   Pagination,
   Stack,
@@ -16,14 +18,20 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { getImages, type GalleryImage } from '../services/imageService'
 
 const PAGE_SIZE = 8
 const GALLERY_CARD_IMAGE_HEIGHT = 260
 const GALLERY_CARD_CONTENT_MIN_HEIGHT = 192
 
+type GalleryLocationState = {
+  resetGalleryAt?: number
+}
+
 export function GalleryPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [images, setImages] = useState<GalleryImage[]>([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(0)
@@ -32,6 +40,23 @@ export function GalleryPage() {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const resetGallery = () => {
+    setSearchInput('')
+    setPage(1)
+    setQuery('')
+  }
+
+  useEffect(() => {
+    const resetGalleryAt = (location.state as GalleryLocationState | null)?.resetGalleryAt
+
+    if (typeof resetGalleryAt !== 'number') {
+      return
+    }
+
+    resetGallery()
+    navigate('/', { replace: true, state: null })
+  }, [location.state, navigate])
 
   useEffect(() => {
     let isCancelled = false
@@ -76,6 +101,10 @@ export function GalleryPage() {
     setQuery(searchInput.trim())
   }
 
+  const handleClearSearch = () => {
+    resetGallery()
+  }
+
   return (
     <Stack spacing={3}>
       <Box>
@@ -101,6 +130,19 @@ export function GalleryPage() {
                   <Search />
                 </InputAdornment>
               ),
+              endAdornment: searchInput ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="clear search"
+                    edge="end"
+                    onClick={handleClearSearch}
+                    size="small"
+                    type="button"
+                  >
+                    <Clear fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ) : undefined,
             },
           }}
         />
