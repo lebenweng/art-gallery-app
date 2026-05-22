@@ -1,12 +1,10 @@
 import Favorite from '@mui/icons-material/Favorite'
 import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
+import ModeCommentOutlined from '@mui/icons-material/ModeCommentOutlined'
 import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
-  CardMedia,
   Chip,
   CircularProgress,
   Divider,
@@ -244,13 +242,26 @@ export function ImageDetailPage() {
 
   return (
     <Stack spacing={3}>
-      <Card>
-        <CardMedia
-          component="img"
-          image={image.imageUrl}
-          sx={{ maxHeight: 560, objectFit: 'cover' }}
-        />
-        <CardContent>
+      <Box
+        sx={{
+          alignItems: 'start',
+          display: 'grid',
+          gap: 2.5,
+          gridTemplateColumns: {
+            xs: '1fr',
+            md: 'minmax(0, 1.2fr) minmax(340px, 1fr)',
+          },
+        }}
+      >
+        <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
+          <Box
+            component="img"
+            src={image.imageUrl}
+            sx={{ maxHeight: { xs: 460, md: 760 }, objectFit: 'cover', width: '100%' }}
+          />
+        </Paper>
+
+        <Paper sx={{ borderRadius: 3, p: { xs: 2.2, sm: 2.8 } }}>
           <Stack spacing={2}>
             <Box>
               <Typography component="h2" variant="h4" sx={{ fontWeight: 700 }}>
@@ -276,21 +287,40 @@ export function ImageDetailPage() {
                 .map((tag) => tag.trim())
                 .filter(Boolean)
                 .map((tag) => (
-                  <Chip key={`${image.id}-${tag}`} label={tag} size="small" />
+                  <Chip key={`${image.id}-${tag}`} label={tag} size="small" variant="outlined" />
                 ))}
             </Box>
 
             {image.description && (
-              <Typography>{image.description}</Typography>
+              <Box>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }} variant="body2">
+                  Description
+                </Typography>
+                <Typography>{image.description}</Typography>
+              </Box>
             )}
 
             {image.prompt && (
-              <Typography color="text.secondary" variant="body2">
-                Prompt: {image.prompt}
-              </Typography>
+              <Box>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }} variant="body2">
+                  Prompt
+                </Typography>
+                <Typography color="text.secondary" variant="body2">
+                  {image.prompt}
+                </Typography>
+              </Box>
             )}
 
-            <Box sx={{ color: 'text.secondary', display: 'flex', gap: 3 }}>
+            <Box
+              sx={{
+                bgcolor: 'rgba(37, 99, 235, 0.05)',
+                borderRadius: 2,
+                color: 'text.secondary',
+                display: 'flex',
+                gap: 3,
+                p: 1.25,
+              }}
+            >
               <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
                 {image.likedByCurrentUser ? (
                   <Favorite color="error" fontSize="small" />
@@ -300,16 +330,17 @@ export function ImageDetailPage() {
                 <Typography variant="body2">{image.likeCount}</Typography>
               </Box>
               <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
-                <Typography variant="body2">Comments:</Typography>
+                <ModeCommentOutlined fontSize="small" />
                 <Typography variant="body2">{image.commentCount}</Typography>
               </Box>
             </Box>
 
-            <Stack direction="row" spacing={1.5}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
               <Button
                 disabled={likeLoading}
                 onClick={handleToggleLike}
                 startIcon={image.likedByCurrentUser ? <Favorite /> : <FavoriteBorder />}
+                sx={{ minWidth: 128 }}
                 variant={image.likedByCurrentUser ? 'contained' : 'outlined'}
               >
                 {image.likedByCurrentUser ? 'Unlike' : 'Like'}
@@ -319,6 +350,7 @@ export function ImageDetailPage() {
                   color="error"
                   disabled={imageDeleting}
                   onClick={handleDeleteImage}
+                  sx={{ minWidth: 148 }}
                   variant="outlined"
                 >
                   {imageDeleting ? 'Deleting...' : 'Delete Image'}
@@ -335,12 +367,12 @@ export function ImageDetailPage() {
               </Alert>
             )}
           </Stack>
-        </CardContent>
-      </Card>
+        </Paper>
+      </Box>
 
       {actionError && <Alert severity="error">{actionError}</Alert>}
 
-      <Paper elevation={0} sx={{ borderRadius: 3, p: 3 }}>
+      <Paper elevation={0} sx={{ borderRadius: 3, p: { xs: 2.2, sm: 3 } }}>
         <Stack spacing={2}>
           <Typography variant="h6">Comments</Typography>
           <Divider />
@@ -369,7 +401,14 @@ export function ImageDetailPage() {
             <Typography color="text.secondary">No comments yet.</Typography>
           ) : (
             comments.map((comment) => (
-              <Box key={comment.id}>
+              <Box
+                key={comment.id}
+                sx={{
+                  border: '1px solid rgba(148, 163, 184, 0.22)',
+                  borderRadius: 2,
+                  p: 1.5,
+                }}
+              >
                 <Stack spacing={0.5}>
                   <Typography sx={{ fontWeight: 600 }}>{comment.userName}</Typography>
                   <Typography>{comment.content}</Typography>

@@ -1,9 +1,12 @@
 import Clear from '@mui/icons-material/Clear'
+import EventOutlined from '@mui/icons-material/EventOutlined'
 import FavoriteBorder from '@mui/icons-material/FavoriteBorder'
+import ModeCommentOutlined from '@mui/icons-material/ModeCommentOutlined'
 import Search from '@mui/icons-material/Search'
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardActionArea,
   CardContent,
@@ -13,6 +16,7 @@ import {
   IconButton,
   InputAdornment,
   Pagination,
+  Paper,
   Stack,
   TextField,
   Typography,
@@ -22,8 +26,8 @@ import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { getImages, type GalleryImage } from '../services/imageService'
 
 const PAGE_SIZE = 8
-const GALLERY_CARD_IMAGE_HEIGHT = 260
-const GALLERY_CARD_CONTENT_MIN_HEIGHT = 192
+const GALLERY_CARD_IMAGE_HEIGHT = 310
+const GALLERY_CARD_CONTENT_MIN_HEIGHT = 218
 
 type GalleryLocationState = {
   resetGalleryAt?: number
@@ -106,47 +110,64 @@ export function GalleryPage() {
   }
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3.5}>
       <Box>
         <Typography component="h2" variant="h4" sx={{ fontWeight: 700 }}>
-          Gallery
+          Gallery Dashboard
         </Typography>
-        <Typography color="text.secondary">
+        <Typography color="text.secondary" sx={{ maxWidth: 700 }}>
           Browse AI-generated images from the public collection.
         </Typography>
       </Box>
 
-      <Box component="form" onSubmit={handleSearchSubmit}>
-        <TextField
-          fullWidth
-          label="Search by keyword"
-          onChange={(event) => setSearchInput(event.target.value)}
-          placeholder="Try: robot, fantasy, neon"
-          value={searchInput}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search />
-                </InputAdornment>
-              ),
-              endAdornment: searchInput ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label="clear search"
-                    edge="end"
-                    onClick={handleClearSearch}
-                    size="small"
-                    type="button"
-                  >
-                    <Clear fontSize="small" />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
-      </Box>
+      <Paper component="form" onSubmit={handleSearchSubmit} sx={{ borderRadius: 3, p: { xs: 2, sm: 2.5 } }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
+          <TextField
+            fullWidth
+            label="Search by keyword"
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Try: robot, fantasy, neon"
+            value={searchInput}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search color="action" />
+                  </InputAdornment>
+                ),
+                endAdornment: searchInput ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label="clear search"
+                      edge="end"
+                      onClick={handleClearSearch}
+                      size="small"
+                      type="button"
+                    >
+                      <Clear fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : undefined,
+              },
+            }}
+          />
+
+          <Stack direction="row" spacing={1}>
+            <Button sx={{ px: 2.75 }} type="submit" variant="contained">
+              Search
+            </Button>
+            <Button
+              disabled={!searchInput && !query}
+              onClick={handleClearSearch}
+              sx={{ px: 2.75 }}
+              type="button"
+              variant="outlined"
+            >
+              Reset
+            </Button>
+          </Stack>
+        </Stack>
+      </Paper>
 
       {error && <Alert severity="error">{error}</Alert>}
 
@@ -156,9 +177,16 @@ export function GalleryPage() {
         </Stack>
       ) : (
         <>
-          <Typography color="text.secondary" variant="body2">
-            {totalCount} image{totalCount === 1 ? '' : 's'} found
-          </Typography>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={1}
+            sx={{ alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between' }}
+          >
+            <Typography color="text.secondary" variant="body2">
+              {totalCount} image{totalCount === 1 ? '' : 's'} found
+            </Typography>
+            {query && <Chip color="primary" label={`Query: ${query}`} size="small" variant="outlined" />}
+          </Stack>
 
           {images.length === 0 ? (
             <Alert severity="info">No images found for this query.</Alert>
@@ -166,21 +194,39 @@ export function GalleryPage() {
             <Box
               sx={{
                 display: 'grid',
-                gap: 2,
+                gap: 2.5,
                 gridTemplateColumns: {
                   xs: '1fr',
                   sm: 'repeat(2, minmax(0, 1fr))',
-                  md: 'repeat(3, minmax(0, 1fr))',
+                  lg: 'repeat(3, minmax(0, 1fr))',
                 },
               }}
             >
               {images.map((image) => (
                 <Box key={image.id} sx={{ height: '100%' }}>
-                  <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%' }}>
+                  <Card
+                    sx={{
+                      borderRadius: 3,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      height: '100%',
+                      overflow: 'hidden',
+                      width: '100%',
+                    }}
+                  >
                     <CardActionArea
                       component={RouterLink}
                       to={`/images/${image.id}`}
-                      sx={{ alignItems: 'stretch', display: 'flex', flexDirection: 'column', height: '100%' }}
+                      sx={{
+                        alignItems: 'stretch',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        height: '100%',
+                        transition: 'transform 180ms ease',
+                        '&:hover': {
+                          transform: 'translateY(-2px)',
+                        },
+                      }}
                     >
                       <CardMedia
                         component="img"
@@ -211,6 +257,21 @@ export function GalleryPage() {
                           {image.title}
                         </Typography>
 
+                        <Typography
+                          color="text.secondary"
+                          sx={{
+                            display: '-webkit-box',
+                            lineHeight: 1.45,
+                            minHeight: '2.9em',
+                            overflow: 'hidden',
+                            WebkitBoxOrient: 'vertical',
+                            WebkitLineClamp: 2,
+                          }}
+                          variant="body2"
+                        >
+                          {image.description ?? 'No description provided.'}
+                        </Typography>
+
                         <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, gap: 1.5 }}>
                           <Box
                             sx={{
@@ -218,7 +279,7 @@ export function GalleryPage() {
                               display: 'flex',
                               flexWrap: 'wrap',
                               gap: 0.8,
-                              minHeight: 56,
+                              minHeight: 52,
                             }}
                           >
                             {(image.tags ?? '')
@@ -227,22 +288,39 @@ export function GalleryPage() {
                               .filter(Boolean)
                               .slice(0, 3)
                               .map((tag) => (
-                                <Chip key={`${image.id}-${tag}`} label={tag} size="small" />
+                                <Chip
+                                  key={`${image.id}-${tag}`}
+                                  label={tag}
+                                  size="small"
+                                  variant="outlined"
+                                />
                               ))}
                           </Box>
 
-                          <Typography color="text.secondary" noWrap variant="body2">
-                            By {image.uploaderName}
-                          </Typography>
+                          <Stack
+                            direction="row"
+                            spacing={1.2}
+                            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+                          >
+                            <Typography color="text.secondary" noWrap variant="body2">
+                              By {image.uploaderName}
+                            </Typography>
+                            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                              <EventOutlined sx={{ color: 'text.secondary', fontSize: 15 }} />
+                              <Typography color="text.secondary" variant="caption">
+                                {new Date(image.createdAt).toLocaleDateString()}
+                              </Typography>
+                            </Stack>
+                          </Stack>
                         </Box>
 
-                        <Box sx={{ color: 'text.secondary', display: 'flex', gap: 2, mt: 'auto' }}>
+                        <Box sx={{ color: 'text.secondary', display: 'flex', gap: 2.4, mt: 'auto' }}>
                           <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
                             <FavoriteBorder fontSize="small" />
                             <Typography variant="body2">{image.likeCount}</Typography>
                           </Box>
                           <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
-                            <Typography variant="body2">Comments:</Typography>
+                            <ModeCommentOutlined fontSize="small" />
                             <Typography variant="body2">{image.commentCount}</Typography>
                           </Box>
                         </Box>

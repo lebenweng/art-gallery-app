@@ -10,17 +10,62 @@ const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#114b5f',
+      main: '#2563eb',
     },
     secondary: {
-      main: '#e86a33',
+      main: '#7c3aed',
     },
     background: {
-      default: '#f6f7f5',
+      default: '#f3f6fc',
+      paper: '#ffffff',
     },
+    text: {
+      primary: '#0f172a',
+      secondary: '#475569',
+    },
+  },
+  shape: {
+    borderRadius: 14,
   },
   typography: {
     fontFamily: "'Poppins', 'Segoe UI', sans-serif",
+    h4: {
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
+    },
+    h5: {
+      fontWeight: 700,
+      letterSpacing: '-0.01em',
+    },
+    button: {
+      fontWeight: 600,
+      textTransform: 'none',
+    },
+  },
+  components: {
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          border: '1px solid rgba(148, 163, 184, 0.18)',
+          boxShadow: '0 10px 28px rgba(15, 23, 42, 0.06)',
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          border: '1px solid rgba(148, 163, 184, 0.18)',
+          boxShadow: '0 12px 30px rgba(15, 23, 42, 0.06)',
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 10,
+        },
+      },
+    },
   },
 })
 
